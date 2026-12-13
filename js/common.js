@@ -168,6 +168,23 @@
       return;
     }
 
+    // 手机网络抖动很容易断一两张，先悄悄重试两次，别直接摊成空白
+    var tries = parseInt(img.getAttribute('data-retry') || '0', 10);
+    if (tries < 2) {
+      var base = img.getAttribute('data-base-src');
+      if (!base) {
+        base = img.getAttribute('src') || '';
+        img.setAttribute('data-base-src', base);
+      }
+      if (base) {
+        img.setAttribute('data-retry', String(tries + 1));
+        var sep = base.indexOf('?') >= 0 ? '&' : '?';
+        var next = base + sep + 'again=' + (tries + 1) + '-' + Date.now();
+        setTimeout(function () { img.src = next; }, tries === 0 ? 800 : 2400);
+        return;
+      }
+    }
+
     img.setAttribute('data-failed', '1');
     img.style.display = 'none';
 

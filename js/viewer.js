@@ -34,12 +34,25 @@
     if (e.key === 'Escape') location.href = backURL;
   });
 
-  /* 图片加载失败就明说一下，不留一块空白让人猜 */
+  /* 图片加载失败就明说一下，不留一块空白让人猜；先自动重试两次再报错 */
   img.addEventListener('error', function () {
     var now = img.getAttribute('src');
     if (!now) return;
     // 小图先顶上时挂了不算，等大图那张再说
     if (fullSrc && now !== fullSrc) return;
+
+    var tries = parseInt(img.getAttribute('data-retry') || '0', 10);
+    if (tries < 2) {
+      var base = img.getAttribute('data-base-src') || now;
+      img.setAttribute('data-base-src', base);
+      img.setAttribute('data-retry', String(tries + 1));
+      var sep = base.indexOf('?') >= 0 ? '&' : '?';
+      setTimeout(function () {
+        img.src = base + sep + 'again=' + (tries + 1) + '-' + Date.now();
+      }, tries === 0 ? 900 : 2600);
+      return;
+    }
+
     if (loadTip) loadTip.setAttribute('hidden', 'hidden');
     showState('这张图没能显示出来', '刷新一下再试，或者回列表换一张。');
   });

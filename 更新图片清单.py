@@ -32,7 +32,7 @@ PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
 SITE = 'https://m159353.github.io/shiguang-gallery'
-CSS_VER = '20261213n'
+CSS_VER = '20261213o'
 
 
 def natural_key(name):
@@ -135,9 +135,9 @@ def ensure_thumbs(files):
             im = Image.open(src)
             if im.mode not in ('RGB', 'L'):
                 im = im.convert('RGB')
-            im.thumbnail((640, 640), Image.LANCZOS)
+            im.thumbnail((560, 560), Image.LANCZOS)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            im.save(dst, 'WEBP', quality=80, method=4)
+            im.save(dst, 'WEBP', quality=78, method=4)
             made.append('assets/thumbs/' + os.path.basename(f))
         except Exception as exc:
             print('缩略图没做成：%s（%s）' % (f, exc))
