@@ -20,8 +20,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../js/scrolltop.js?v=20261214a" defer></script>
-<link rel="stylesheet" href="../css/style.css?v=20261214a">
+<script src="../js/scrolltop.js?v=20261214d" defer></script>
+<link rel="stylesheet" href="../css/style.css?v=20261214d">
 <link rel="preload" as="image" href="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BE%BF%E5%88%A9%E5%BA%97.webp" fetchpriority="high">
 <link rel="prefetch" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E9%9D%A0%E7%AA%97.html">
 <script type="application/ld+json">
@@ -66,8 +66,6 @@
   <div class="viewer-stage">
     <h1 class="sr-only">真人男头像 · 便利店</h1>
     <img id="viewerImg" src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BE%BF%E5%88%A9%E5%BA%97.webp" data-full="../assets/avatars/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BE%BF%E5%88%A9%E5%BA%97.webp" width="3000" height="3000" alt="真人男头像 · 便利店" decoding="async" fetchpriority="high">
-
-    <span class="stage-loading" id="stageLoading">正在加载原图…</span>
 
     <span class="thumb-fallback" hidden>
       <span class="ph-mark"></span>
@@ -119,9 +117,9 @@
   <section class="more-from">
     <h2>另外几张</h2>
     <div class="grid grid-more">
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E9%9D%A0%E7%AA%97.html" aria-label="看真人女头像 · 靠窗"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E9%9D%A0%E7%AA%97.webp" alt="真人女头像 · 靠窗" loading="lazy" decoding="async"></div></a>
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E8%93%9D%E8%A1%AB.html" aria-label="看真人女头像 · 蓝衫"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E8%93%9D%E8%A1%AB.webp" alt="真人女头像 · 蓝衫" loading="lazy" decoding="async"></div></a>
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E7%A0%96%E5%A2%99.html" aria-label="看真人女头像 · 砖墙"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E7%A0%96%E5%A2%99.webp" alt="真人女头像 · 砖墙" loading="lazy" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E9%9D%A0%E7%AA%97.html" aria-label="看真人女头像 · 靠窗"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E9%9D%A0%E7%AA%97.webp" alt="真人女头像 · 靠窗" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E8%93%9D%E8%A1%AB.html" aria-label="看真人女头像 · 蓝衫"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E8%93%9D%E8%A1%AB.webp" alt="真人女头像 · 蓝衫" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E7%A0%96%E5%A2%99.html" aria-label="看真人女头像 · 砖墙"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E7%A0%96%E5%A2%99.webp" alt="真人女头像 · 砖墙" decoding="async"></div></a>
     </div>
   </section>
 </main>
@@ -147,9 +145,13 @@
   <button class="dl-toast-close" id="dlToastClose" type="button" aria-label="关掉提示">×</button>
 </div>
 
-<script src="../js/common.js?v=20261214a"></script>
+<script src="../data/works.js?v=20261214d"></script>
+<script src="../js/common.js?v=20261214d"></script>
 <script>
 (function () {
+  /* 上一张 / 下一张跟着列表页的筛选走：选了真人、男女、竖横，翻的就只在这一批里 */
+  if (window.SG && window.SG.fixPhotoNav) window.SG.fixPhotoNav('avatars.html');
+
   /* 点「返回列表」时留一张条子，列表页凭它才知道这是回来看刚才那一段的；
      刷新、从别处进来都没有这张条子，所以一律从顶部开始 */
   var backLink = document.querySelector('.viewer-back');

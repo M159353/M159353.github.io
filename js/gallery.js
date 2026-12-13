@@ -284,26 +284,69 @@
       return cardHTML(it, i);
     }).join('');
 
-    warmThumbs(list);
+    watchImgs();
+    loadNear();
   }
 
-  /* 首屏之后那几张，等一会儿挨个取进缓存。
-     手机上滑下去就是现成的，不用一边滑一边等。
-     流量省着用、或者本来就只有 2G/3G 的，就先不抢这点带宽 */
-  function warmThumbs(list) {
-    var conn = navigator.connection || {};
-    if (conn.saveData) return;
-    if (/2g$|3g$/.test(conn.effectiveType || '')) return;
+  /* 列表里的图自己管加载：滑到附近才取，不指望浏览器自带的懒加载。
+     手机上有浏览器的懒加载会漏，滑过去了还是块纯色，点进去才看见图 */
+  var watcher = null;
 
-    var pool = list.slice(6, 14).filter(function (it) { return it.thumb; });
-    pool.forEach(function (it, n) {
-      setTimeout(function () {
-        var img = new Image();
-        img.decoding = 'async';
-        img.src = it.thumb;
-      }, 1200 + n * 160);
+  function loadNear() {
+    var imgs = grid.querySelectorAll('img[data-src]');
+    if (!imgs.length) return;
+
+    var line = window.innerHeight + 1200;   // 提前一屏多开始取，滑到就是现成的
+    Array.prototype.forEach.call(imgs, function (img) {
+      if (img.getBoundingClientRect().top > line) return;
+      var src = img.getAttribute('data-src');
+      if (!src) return;
+      img.removeAttribute('data-src');
+      img.setAttribute('src', src);
     });
   }
+
+  function watchImgs() {
+    if (watcher) {
+      watcher.disconnect();
+      watcher = null;
+    }
+
+    var imgs = grid.querySelectorAll('img[data-src]');
+    if (!imgs.length) return;
+
+    // 老浏览器没有 IntersectionObserver，就按位置算
+    if (!('IntersectionObserver' in window)) {
+      loadNear();
+      return;
+    }
+
+    watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var img = entry.target;
+        var src = img.getAttribute('data-src');
+        if (src) {
+          img.removeAttribute('data-src');
+          img.setAttribute('src', src);
+        }
+        watcher.unobserve(img);
+      });
+    }, { rootMargin: '1200px 0px' });
+
+    Array.prototype.forEach.call(imgs, function (img) { watcher.observe(img); });
+  }
+
+  /* 兜一层：滚动时再按位置补一遍，观察器没来得及回调的也能补上 */
+  var nearTick = false;
+  window.addEventListener('scroll', function () {
+    if (nearTick) return;
+    nearTick = true;
+    window.requestAnimationFrame(function () {
+      nearTick = false;
+      loadNear();
+    });
+  }, { passive: true });
 
   /* 从详情页退回来时，有的手机浏览器会直接把上次的列表还原，
      图片不重新请求，看着像只剩刚看过的那一张。回来就重画一遍。
@@ -359,8 +402,11 @@
   function cardHTML(item, index) {
     var esc = window.SG.esc;
     var alt = esc(altText(item));
-    // 第一屏那几张先加载，后面的等滑到附近再取
-    var loading = (index || 0) < 6 ? 'eager' : 'lazy';
+    // 第一屏那几张直接取，后面的先放着，等滑到附近再由 watchImgs 取
+    var first = (index || 0) < 8;
+    var srcAttr = first
+      ? ' src="' + esc(item.thumb) + '"'
+      : ' data-src="' + esc(item.thumb) + '"';
     var priority = (index || 0) === 0 ? ' fetchpriority="high"' : '';
 
     // 缩略图还没下来的时候，先铺这张图自己的主色，不白闪
@@ -378,7 +424,7 @@
 
     return '<a class="card" href="' + pageHref + '" aria-label="看' + alt + '大图">' +
         '<div class="thumb"' + styleAttr + '>' +
-          '<img src="' + esc(item.thumb) + '" alt="' + alt + '"' + size + ' loading="' + loading + '" decoding="async"' + priority + '>' +
+          '<img' + srcAttr + ' alt="' + alt + '"' + size + ' decoding="async"' + priority + '>' +
           '<span class="thumb-fallback" hidden>' +
             '<span class="ph-mark"></span>' +
             '<span class="ph-text">稍后补上</span>' +

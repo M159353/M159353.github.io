@@ -20,8 +20,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../js/scrolltop.js?v=20261214a" defer></script>
-<link rel="stylesheet" href="../css/style.css?v=20261214a">
+<script src="../js/scrolltop.js?v=20261214d" defer></script>
+<link rel="stylesheet" href="../css/style.css?v=20261214d">
 <link rel="preload" as="image" href="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BA%91%E6%B5%B7.webp" fetchpriority="high">
 <link rel="prefetch" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%AA%E5%A4%9C.html">
 <script type="application/ld+json">
@@ -66,8 +66,6 @@
   <div class="viewer-stage">
     <h1 class="sr-only">真人男壁纸 · 云海</h1>
     <img id="viewerImg" src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BA%91%E6%B5%B7.webp" data-full="../assets/wallpapers/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BA%91%E6%B5%B7.webp" width="3840" height="2160" alt="真人男壁纸 · 云海" decoding="async" fetchpriority="high">
-
-    <span class="stage-loading" id="stageLoading">正在加载原图…</span>
 
     <span class="thumb-fallback" hidden>
       <span class="ph-mark"></span>
@@ -119,9 +117,9 @@
   <section class="more-from">
     <h2>另外几张</h2>
     <div class="grid grid-more">
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%AA%E5%A4%9C.html" aria-label="看真人男壁纸 · 雪夜"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%AA%E5%A4%9C.webp" alt="真人男壁纸 · 雪夜" loading="lazy" decoding="async"></div></a>
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.html" aria-label="看真人女壁纸 · 海堤"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.webp" alt="真人女壁纸 · 海堤" loading="lazy" decoding="async"></div></a>
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.html" aria-label="看真人男壁纸 · 书架"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.webp" alt="真人男壁纸 · 书架" loading="lazy" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%AA%E5%A4%9C.html" aria-label="看真人男壁纸 · 雪夜"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%AA%E5%A4%9C.webp" alt="真人男壁纸 · 雪夜" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.html" aria-label="看真人女壁纸 · 海堤"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.webp" alt="真人女壁纸 · 海堤" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.html" aria-label="看真人男壁纸 · 书架"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.webp" alt="真人男壁纸 · 书架" decoding="async"></div></a>
     </div>
   </section>
 </main>
@@ -147,9 +145,13 @@
   <button class="dl-toast-close" id="dlToastClose" type="button" aria-label="关掉提示">×</button>
 </div>
 
-<script src="../js/common.js?v=20261214a"></script>
+<script src="../data/works.js?v=20261214d"></script>
+<script src="../js/common.js?v=20261214d"></script>
 <script>
 (function () {
+  /* 上一张 / 下一张跟着列表页的筛选走：选了真人、男女、竖横，翻的就只在这一批里 */
+  if (window.SG && window.SG.fixPhotoNav) window.SG.fixPhotoNav('wallpapers.html');
+
   /* 点「返回列表」时留一张条子，列表页凭它才知道这是回来看刚才那一段的；
      刷新、从别处进来都没有这张条子，所以一律从顶部开始 */
   var backLink = document.querySelector('.viewer-back');

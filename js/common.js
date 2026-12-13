@@ -171,12 +171,6 @@
     var img = event.target;
     if (img && img.tagName === 'IMG') {
       img.setAttribute('data-loaded', '1');
-      // 单图页：主图到了就把「正在加载」收掉。
-      // 还挂着 data-full 的说明现在露出来的是小图，原图没到，提示先留着
-      if (img.id === 'viewerImg' && !img.getAttribute('data-full')) {
-        var tip = document.getElementById('stageLoading');
-        if (tip) tip.setAttribute('hidden', 'hidden');
-      }
     }
   }, true);
 
@@ -208,8 +202,6 @@
     // 单图页：图藏起来但保留占位，底下换成一句说明，页面不塌
     if (img.id === 'viewerImg') {
       img.style.visibility = 'hidden';
-      var tip = document.getElementById('stageLoading');
-      if (tip) tip.setAttribute('hidden', 'hidden');
       var stage = img.closest('.viewer-stage') || img.parentElement;
       if (stage) stage.classList.add('is-broken');
     } else {
@@ -239,10 +231,8 @@
       photo.setAttribute('src', fullSrc);
     };
     pre.onerror = function () {
-      // 原图没取到就留着这张小图，不把图整没了；提示也不再挂着
+      // 原图没取到就留着这张小图，不把图整没了
       photo.removeAttribute('data-full');
-      var tipEl = document.getElementById('stageLoading');
-      if (tipEl) tipEl.setAttribute('hidden', 'hidden');
     };
 
     // 等页面自己先画完再开始取原图，小图才不会被 4K 挤在后面
@@ -273,12 +263,127 @@
   });
 
   /* ----------------------------------------------------------------------
+     6.5 单图页的上一张 / 下一张：跟着列表页的筛选走
+         在列表页选了分类、男女，点进来翻的就该是同一批；没选就看同竖横
+     ---------------------------------------------------------------------- */
+  function listPathOf(listPage) {
+    return location.pathname.replace(/\/p\/[^/]*$/, '/' + listPage);
+  }
+
+  // 列表页存的筛选条件：{ f: 分类, s: 男女, d: 竖横 }
+  function readFilter(listPage) {
+    try {
+      var raw = sessionStorage.getItem('sg:filter:' + listPathOf(listPage));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 能翻的那一组：同类型、同竖横，再套上列表页的分类和男女
+  function neighbors(item, items, listPage, ignoreFilter) {
+    var f = ignoreFilter ? null : readFilter(listPage);
+
+    var out = items.filter(function (it) {
+      return it.type === item.type && it.orient === item.orient;
+    });
+
+    if (f && f.s) {
+      out = out.filter(function (it) { return it.sex === f.s; });
+    }
+    if (f && f.f && f.f !== '全部') {
+      out = out.filter(function (it) { return it.category === f.f; });
+    }
+
+    return out.reverse();   // 和列表一样，后放的在前
+  }
+
+  function photoURL(item) {
+    var base = item.id.split('/').pop().replace(/\.[^.]+$/, '');
+    return encodeURIComponent(base) + '.html';
+  }
+
+  function fixPhotoNav(listPage) {
+    if (!document.getElementById('viewerImg')) return;
+
+    var base = decodeURIComponent(location.pathname.split('/').pop()).replace(/\.html$/, '');
+
+    loadData().then(function (items) {
+      var cur = null;
+      for (var i = 0; i < items.length; i++) {
+        var name = items[i].id.split('/').pop().replace(/\.[^.]+$/, '');
+        if (name === base) { cur = items[i]; break; }
+      }
+      if (!cur) return;
+
+      var list = neighbors(cur, items, listPage);
+      var idx = list.indexOf(cur);
+
+      if (idx < 0) {
+        // 存的筛选和这张对不上（比如换过分类），退回只看同竖横，别留一串错的链接
+        list = neighbors(cur, items, listPage, true);
+        idx = list.indexOf(cur);
+      }
+      if (idx < 0) return;
+
+      var prev = idx > 0 ? list[idx - 1] : null;
+      var next = idx < list.length - 1 ? list[idx + 1] : null;
+
+      setStageNav(document.querySelector('.stage-prev'), prev);
+      setStageNav(document.querySelector('.stage-next'), next);
+
+      var links = document.querySelectorAll('.page-nav a');
+      setPageNav(links[0], prev, '‹ 上一张');
+      setPageNav(links[1], next, '下一张 ›');
+
+      var count = document.querySelector('.page-nav-count');
+      if (count) count.textContent = (idx + 1) + ' / ' + list.length;
+
+      var viewerCount = document.querySelector('.viewer-count');
+      if (viewerCount && cur.w > 0 && cur.h > 0) {
+        viewerCount.textContent = '第 ' + (idx + 1) + ' 张，这一类一共 ' + list.length +
+          ' 张 · ' + cur.w + ' × ' + cur.h;
+      }
+    }).catch(function () { /* 取不到就按页面自带的链接走 */ });
+  }
+
+  function setStageNav(btn, target) {
+    if (!btn) return;
+    if (target) {
+      btn.href = photoURL(target);
+      btn.removeAttribute('hidden');
+      btn.removeAttribute('aria-disabled');
+    } else {
+      btn.removeAttribute('href');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('hidden', 'hidden');
+    }
+  }
+
+  function setPageNav(link, target, label) {
+    if (!link) return;
+    if (target) {
+      link.href = photoURL(target);
+      link.textContent = label;
+      link.classList.remove('is-off');
+      link.removeAttribute('aria-disabled');
+    } else {
+      link.removeAttribute('href');
+      link.textContent = label;
+      link.classList.add('is-off');
+      link.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  /* ----------------------------------------------------------------------
      7. 对外暴露的小工具
      ---------------------------------------------------------------------- */
   window.SG = {
     loadData: loadData,
     countBy: countBy,
     fillCounts: fillCounts,
+    neighbors: neighbors,
+    fixPhotoNav: fixPhotoNav,
 
     /* 转义 JSON 里的文字，防止特殊字符破坏页面 */
     esc: function (value) {

@@ -1036,30 +1036,6 @@ button:focus-visible {
 /* 横版图本来就矮，别再被最小高度撑出一块空白；图挂了也要留出块位置 */
 .is-photo .viewer-stage { min-height: 0; min-width: min(100%, 360px); }
 
-/* 正在加载原图的提示：1.2 秒还没出来才浮上来，快的时候不闪 */
-.stage-loading {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 4;
-  transform: translateX(-50%);
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(38, 37, 34, 0.78);
-  color: #fff;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  opacity: 0;
-  animation: stageTipIn 0.2s ease 1.2s forwards;
-}
-
-.stage-loading[hidden] { display: none; }
-
-@keyframes stageTipIn {
-  to { opacity: 1; }
-}
-
 /* 图片左右两边的翻张按钮：放在图外面，深色底，离多远都看得见 */
 .stage-nav {
   position: absolute;
@@ -1464,6 +1440,9 @@ button:focus-visible {
   opacity: 0.32;
   pointer-events: none;
 }
+
+/* 翻到头了就把按钮收掉，不留一个空的灰块；.stage-nav 自己写了 display，得明说 */
+.stage-nav[hidden] { display: none; }
 
 @media (max-width: 819px) {
   .page-nav { display: flex; }

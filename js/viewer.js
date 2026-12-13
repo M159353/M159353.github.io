@@ -15,7 +15,6 @@
   var body = document.getElementById('viewerBody');
   var countEl = document.getElementById('viewerCount');
   var copyBtn = document.getElementById('copyBtn');
-  var loadTip = document.getElementById('stageLoading');
 
   if (!img) return;
 
@@ -53,7 +52,6 @@
       return;
     }
 
-    if (loadTip) loadTip.setAttribute('hidden', 'hidden');
     showState('这张图没能显示出来', '刷新一下再试，或者回列表换一张。');
   });
 
@@ -120,15 +118,13 @@
     }
     img.setAttribute('alt', alt);
 
-    if (loadTip) loadTip.removeAttribute('hidden');
     var full = new Image();
     full.onload = function () {
       img.classList.remove('is-preview');
       img.setAttribute('src', item.src);
-      if (loadTip) loadTip.setAttribute('hidden', 'hidden');
     };
     full.onerror = function () {
-      if (loadTip) loadTip.setAttribute('hidden', 'hidden');
+      // 原图没取到就留着那张小图
     };
     full.src = item.src;
 
@@ -136,10 +132,8 @@
     backLink.setAttribute('href', listURL(item.type));
     backLink.textContent = item.type === 'avatar' ? '返回头像列表' : '返回壁纸列表';
 
-    // 同类型内的上一张 / 下一张（和列表同样的倒序：后放的在前）
-    var siblings = items
-      .filter(function (it) { return it.type === item.type; })
-      .reverse();
+    // 同类型、同竖横，再套上列表页选过的分类和男女（和列表页翻的是同一批）
+    var siblings = window.SG.neighbors(item, items, listURL(item.type));
 
     var index = siblings.map(function (it) { return it.id; }).indexOf(item.id);
     var prev = index > 0 ? siblings[index - 1] : null;

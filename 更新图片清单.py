@@ -32,7 +32,7 @@ PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
 SITE = 'https://m159353.github.io/shiguang-gallery'
-CSS_VER = '20261214a'
+CSS_VER = '20261214d'
 
 
 def natural_key(name):
@@ -312,8 +312,6 @@ __JSONLD__
     <h1 class="sr-only">__ALT__</h1>
     <img id="viewerImg" src="../__THUMB__" data-full="../__SRC__" width="__W__" height="__H__" alt="__ALT__" decoding="async" fetchpriority="high">
 
-    <span class="stage-loading" id="stageLoading">正在加载原图…</span>
-
     <span class="thumb-fallback" hidden>
       <span class="ph-mark"></span>
       <span class="ph-text">这张图没能显示出来</span>
@@ -377,9 +375,13 @@ __JSONLD__
   <button class="dl-toast-close" id="dlToastClose" type="button" aria-label="关掉提示">×</button>
 </div>
 
+<script src="../data/works.js?v=%s"></script>
 <script src="../js/common.js?v=%s"></script>
 <script>
 (function () {
+  /* 上一张 / 下一张跟着列表页的筛选走：选了真人、男女、竖横，翻的就只在这一批里 */
+  if (window.SG && window.SG.fixPhotoNav) window.SG.fixPhotoNav('__LIST__');
+
   /* 点「返回列表」时留一张条子，列表页凭它才知道这是回来看刚才那一段的；
      刷新、从别处进来都没有这张条子，所以一律从顶部开始 */
   var backLink = document.querySelector('.viewer-back');
@@ -666,7 +668,7 @@ def more_block(ordered, index):
         cards.append(
             '<a class="card" href="%s.html" aria-label="看%s">'
             '<div class="thumb">'
-            '<img src="../%s" alt="%s" loading="lazy" decoding="async">'
+            '<img src="../%s" alt="%s" decoding="async">'
             '</div></a>' % (quote(r['base']), label(r), quote(r['thumb']), label(r)))
 
     return ('<section class="more-from">\n'
