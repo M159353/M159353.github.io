@@ -39,6 +39,17 @@
     }
   } catch (e) {}
 
+  /* 地址上带了分类 / 男女 / 竖横（从单图页点「返回列表」回来），以地址为准 */
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('f')) currentFilter = q.get('f');
+    if (q.get('s')) currentSex = q.get('s');
+    if (q.get('d')) {
+      currentDir = q.get('d') === 'h' ? 'h' : 'v';
+      if (!segEl) currentDir = '';
+    }
+  } catch (e) {}
+
   function saveFilter() {
     try {
       sessionStorage.setItem(filterKey, JSON.stringify({
@@ -391,6 +402,17 @@
     try { sessionStorage.setItem(scrollKey, String(window.scrollY)); } catch (err) {}
   });
 
+  // 当前选中的分类、男女，挂到单图页地址后面（不带就没选，等于全部）
+  function filterQuery() {
+    var parts = [];
+    if (currentFilter && currentFilter !== '全部') {
+      parts.push('f=' + encodeURIComponent(currentFilter));
+    }
+    if (currentSex) parts.push('s=' + encodeURIComponent(currentSex));
+    if (segEl && currentDir) parts.push('d=' + encodeURIComponent(currentDir));
+    return parts.length ? '?' + parts.join('&') : '';
+  }
+
   // 读图用的替代文字：二次元女头像 · 樱花，比只写「头像」更容易被搜到
   function altText(item) {
     var who = (item.category || '') + (item.sex || '');
@@ -417,10 +439,11 @@
       ? ' width="' + item.tw + '" height="' + item.th + '"'
       : (item.w > 0 && item.h > 0 ? ' width="' + item.w + '" height="' + item.h + '"' : '');
 
-    // 每张图有自己的静态地址，转发出去带标题和预览图
+    // 每张图有自己的静态地址，转发出去带标题和预览图；
+    // 后面挂上当前的分类和男女，点进去翻页才知道该翻哪一批
     var pageHref = 'p/' + encodeURIComponent(
       item.id.split('/').pop().replace(/\.[^.]+$/, '')
-    ) + '.html';
+    ) + '.html' + filterQuery();
 
     return '<a class="card" href="' + pageHref + '" aria-label="看' + alt + '大图">' +
         '<div class="thumb"' + styleAttr + '>' +

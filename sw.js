@@ -6,7 +6,7 @@
      - 页面（HTML）和清单（data/）：先走网络，网络慢或断了才用缓存的
    发布新版时把下面的 VER 改一下（和页面里的 ?v= 一起改），旧缓存会在下次打开时清掉。 */
 
-var VER = '20261214e';
+var VER = '20261214f';
 var CACHE = 'sg-' + VER;
 
 var CORE = [
@@ -87,7 +87,7 @@ function networkFirst(request) {
         settled = true;
         resolve(hit);
       }).catch(function () {});
-    }, 3500);
+    }, 1500);
 
     fetch(request).then(function (res) {
       clearTimeout(timer);

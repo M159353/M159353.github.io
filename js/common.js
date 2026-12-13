@@ -271,7 +271,14 @@
   }
 
   // 列表页存的筛选条件：{ f: 分类, s: 男女, d: 竖横 }
+  // 地址上带着就先认地址（点图时带过来了，翻页一路传下去，不会丢）
   function readFilter(listPage) {
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) {}
+    if (q) {
+      var f = q.get('f'), s = q.get('s'), d = q.get('d');
+      if (f || s || d) return { f: f || '全部', s: s || '', d: d || '' };
+    }
     try {
       var raw = sessionStorage.getItem('sg:filter:' + listPathOf(listPage));
       return raw ? JSON.parse(raw) : null;
@@ -280,12 +287,15 @@
     }
   }
 
-  // 能翻的那一组：整页同类（头像页就只含头像，横竖都算），
-  // 再套上列表页选的分类和男女；「全部」就是不筛，一个不漏
+  // 能翻的那一组：和列表页当时那一屏完全一样 ——
+  // 同类型、同竖横、同分类、同男女，顺序也是后放的在前
   function neighbors(item, items, listPage, ignoreFilter) {
     var f = ignoreFilter ? null : readFilter(listPage);
+    var dir = (f && f.d) || item.orient;
 
-    var out = items.filter(function (it) { return it.type === item.type; });
+    var out = items.filter(function (it) {
+      return it.type === item.type && it.orient === dir;
+    });
 
     if (f && f.s) {
       out = out.filter(function (it) { return it.sex === f.s; });
@@ -294,16 +304,26 @@
       out = out.filter(function (it) { return it.category === f.f; });
     }
 
-    out.reverse();   // 和列表一样，后放的在前
-    out.sort(function (a, b) {   // 竖版在前、横版在后，和列表页的顺序对齐
-      return (a.orient === 'v' ? 0 : 1) - (b.orient === 'v' ? 0 : 1);
-    });
-    return out;
+    return out.reverse();   // 和列表一样，后放的在前
+  }
+
+  // 翻页时把筛选条件带在地址上
+  var activeFilter = null;
+
+  function filterQuery() {
+    if (!activeFilter) return '';
+    var parts = [];
+    if (activeFilter.f && activeFilter.f !== '全部') {
+      parts.push('f=' + encodeURIComponent(activeFilter.f));
+    }
+    if (activeFilter.s) parts.push('s=' + encodeURIComponent(activeFilter.s));
+    if (activeFilter.d) parts.push('d=' + encodeURIComponent(activeFilter.d));
+    return parts.length ? '?' + parts.join('&') : '';
   }
 
   function photoURL(item) {
     var base = item.id.split('/').pop().replace(/\.[^.]+$/, '');
-    return encodeURIComponent(base) + '.html';
+    return encodeURIComponent(base) + '.html' + filterQuery();
   }
 
   function fixPhotoNav(listPage) {
@@ -319,15 +339,28 @@
       }
       if (!cur) return;
 
+      activeFilter = readFilter(listPage);
+
       var list = neighbors(cur, items, listPage);
       var idx = list.indexOf(cur);
 
       if (idx < 0) {
-        // 存的筛选和这张对不上（比如换过分类），退回只看同竖横，别留一串错的链接
+        // 筛选里没有这张（换过分类、从别处进来），退回只看同竖横，别留一串错的链接
+        activeFilter = null;
         list = neighbors(cur, items, listPage, true);
         idx = list.indexOf(cur);
       }
       if (idx < 0) return;
+
+      var prev = idx > 0 ? list[idx - 1] : null;
+      var next = idx < list.length - 1 ? list[idx + 1] : null;
+
+      // 回列表时把筛选条件也带回去，点回还是刚才那一屏
+      var back = document.querySelector('.viewer-back');
+      if (back) {
+        var href = (back.getAttribute('href') || '').split('?')[0];
+        if (href) back.setAttribute('href', href + filterQuery());
+      }
 
       var prev = idx > 0 ? list[idx - 1] : null;
       var next = idx < list.length - 1 ? list[idx + 1] : null;
@@ -338,6 +371,18 @@
       var links = document.querySelectorAll('.page-nav a');
       setPageNav(links[0], prev, '‹ 上一张');
       setPageNav(links[1], next, '下一张 ›');
+
+      // 顺手把上一张、下一张的页面取一份放旁边，翻页几乎不用等
+      Array.prototype.forEach.call(document.querySelectorAll('link[rel="prefetch"]'), function (l) {
+        if (l.parentNode) l.parentNode.removeChild(l);
+      });
+      [prev, next].forEach(function (t) {
+        if (!t) return;
+        var tag = document.createElement('link');
+        tag.rel = 'prefetch';
+        tag.href = photoURL(t);
+        document.head.appendChild(tag);
+      });
 
       var count = document.querySelector('.page-nav-count');
       if (count) count.textContent = (idx + 1) + ' / ' + list.length;
