@@ -280,13 +280,12 @@
     }
   }
 
-  // 能翻的那一组：同类型、同竖横，再套上列表页的分类和男女
+  // 能翻的那一组：整页同类（头像页就只含头像，横竖都算），
+  // 再套上列表页选的分类和男女；「全部」就是不筛，一个不漏
   function neighbors(item, items, listPage, ignoreFilter) {
     var f = ignoreFilter ? null : readFilter(listPage);
 
-    var out = items.filter(function (it) {
-      return it.type === item.type && it.orient === item.orient;
-    });
+    var out = items.filter(function (it) { return it.type === item.type; });
 
     if (f && f.s) {
       out = out.filter(function (it) { return it.sex === f.s; });
@@ -295,7 +294,11 @@
       out = out.filter(function (it) { return it.category === f.f; });
     }
 
-    return out.reverse();   // 和列表一样，后放的在前
+    out.reverse();   // 和列表一样，后放的在前
+    out.sort(function (a, b) {   // 竖版在前、横版在后，和列表页的顺序对齐
+      return (a.orient === 'v' ? 0 : 1) - (b.orient === 'v' ? 0 : 1);
+    });
+    return out;
   }
 
   function photoURL(item) {

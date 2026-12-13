@@ -32,7 +32,7 @@ PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
 SITE = 'https://m159353.github.io/shiguang-gallery'
-CSS_VER = '20261214d'
+CSS_VER = '20261214e'
 
 
 def natural_key(name):
