@@ -32,7 +32,7 @@ PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
 SITE = 'https://m159353.github.io/shiguang-gallery'
-CSS_VER = '20261213q'
+CSS_VER = '20261214a'
 
 
 def natural_key(name):
@@ -310,7 +310,7 @@ __JSONLD__
 
   <div class="viewer-stage">
     <h1 class="sr-only">__ALT__</h1>
-    <img id="viewerImg" src="../__SRC__" width="__W__" height="__H__" alt="__ALT__" decoding="async"__PRIORITY__>
+    <img id="viewerImg" src="../__THUMB__" data-full="../__SRC__" width="__W__" height="__H__" alt="__ALT__" decoding="async" fetchpriority="high">
 
     <span class="stage-loading" id="stageLoading">正在加载原图…</span>
 
@@ -602,16 +602,16 @@ def build_pages(rows):
             html = html.replace('__LIST__', list_page)
             html = html.replace('__BACKTEXT__', back_text)
             html = html.replace('__SRC__', quote(r['path']))
+            html = html.replace('__THUMB__', quote(r['thumb']))
             html = html.replace('__W__', str(r['w']))
             html = html.replace('__H__', str(r['h']))
             html = html.replace('__ALT__', alt)
             html = html.replace('__BASE__', r['base'])
             html = html.replace('__TW__', str(r['tw']))
             html = html.replace('__TH__', str(r['th']))
-            html = html.replace('__PRIORITY__', ' fetchpriority="high"')
-            # 主图在 head 里就先开始下载，不用等页面解析到 <img>
+            # 页面一解析就先把小图取下来，原图留给 common.js 等页面画完再取
             html = html.replace('__PRELOAD__',
-                                '<link rel="preload" as="image" href="../%s" fetchpriority="high">' % quote(r['path']))
+                                '<link rel="preload" as="image" href="../%s" fetchpriority="high">' % quote(r['thumb']))
             html = html.replace('__PREVBTN__', prev_btn)
             html = html.replace('__NEXTBTN__', next_btn)
             html = html.replace('__COUNT__', '第 %d 张，这一类一共 %d 张 · %d × %d' % (i + 1, len(ordered), r['w'], r['h']))

@@ -145,7 +145,19 @@
   }
 
   if (toolbarEl) {
-    window.addEventListener('scroll', updateStuck, { passive: true });
+    // 每帧最多算一次：滚动事件一秒能来几十个，每次都量一遍位置会拖慢滑动
+    var stuckTick = false;
+
+    function onScrollStuck() {
+      if (stuckTick) return;
+      stuckTick = true;
+      window.requestAnimationFrame(function () {
+        stuckTick = false;
+        updateStuck();
+      });
+    }
+
+    window.addEventListener('scroll', onScrollStuck, { passive: true });
     window.addEventListener('resize', syncHeaderHeight, { passive: true });
     window.addEventListener('load', syncHeaderHeight);
     syncHeaderHeight();
@@ -159,8 +171,9 @@
     var img = event.target;
     if (img && img.tagName === 'IMG') {
       img.setAttribute('data-loaded', '1');
-      // 单图页：主图到了就把「正在加载」收掉
-      if (img.id === 'viewerImg') {
+      // 单图页：主图到了就把「正在加载」收掉。
+      // 还挂着 data-full 的说明现在露出来的是小图，原图没到，提示先留着
+      if (img.id === 'viewerImg' && !img.getAttribute('data-full')) {
         var tip = document.getElementById('stageLoading');
         if (tip) tip.setAttribute('hidden', 'hidden');
       }
@@ -207,6 +220,50 @@
     var fallback = box ? box.querySelector('.thumb-fallback') : null;
     if (fallback) fallback.removeAttribute('hidden');
   }, true);
+
+  /* ----------------------------------------------------------------------
+     4.5 单图页主图：先摆缩略图，原图在后台取回来再换上
+         4K 的原图动辄一两兆，手机等它下完之前只能看着空白。
+         小图 30KB 上下，先看清楚是哪张，原图到了再换，
+         换完显示的还是原图，长按存下来的也是原图
+     ---------------------------------------------------------------------- */
+  var photo = document.getElementById('viewerImg');
+
+  if (photo && photo.getAttribute('data-full')) {
+    var fullSrc = photo.getAttribute('data-full');
+
+    var pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = function () {
+      photo.removeAttribute('data-full');   // 已经是原图了，失败重试别再退回小图
+      photo.setAttribute('src', fullSrc);
+    };
+    pre.onerror = function () {
+      // 原图没取到就留着这张小图，不把图整没了；提示也不再挂着
+      photo.removeAttribute('data-full');
+      var tipEl = document.getElementById('stageLoading');
+      if (tipEl) tipEl.setAttribute('hidden', 'hidden');
+    };
+
+    // 等页面自己先画完再开始取原图，小图才不会被 4K 挤在后面
+    if (document.readyState === 'complete') {
+      pre.src = fullSrc;
+    } else {
+      window.addEventListener('load', function () { pre.src = fullSrc; });
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     6. 离线缓存：换页、再打开时，样式脚本和看过的图不用重新下载
+        只在 https 下注册；注册不上也不影响看图
+     ---------------------------------------------------------------------- */
+  if ('serviceWorker' in navigator &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    var swURL = location.pathname.indexOf('/p/') >= 0 ? '../sw.js' : 'sw.js';
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(swURL).catch(function () { /* 没有就算了 */ });
+    });
+  }
 
   /* ----------------------------------------------------------------------
      5. 页脚年份

@@ -288,8 +288,13 @@
   }
 
   /* 首屏之后那几张，等一会儿挨个取进缓存。
-     手机上滑下去就是现成的，不用一边滑一边等 */
+     手机上滑下去就是现成的，不用一边滑一边等。
+     流量省着用、或者本来就只有 2G/3G 的，就先不抢这点带宽 */
   function warmThumbs(list) {
+    var conn = navigator.connection || {};
+    if (conn.saveData) return;
+    if (/2g$|3g$/.test(conn.effectiveType || '')) return;
+
     var pool = list.slice(6, 14).filter(function (it) { return it.thumb; });
     pool.forEach(function (it, n) {
       setTimeout(function () {
