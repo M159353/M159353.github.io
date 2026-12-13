@@ -639,7 +639,7 @@ def more_block(ordered, index):
         cards.append(
             '<a class="card" href="%s.html" aria-label="看%s">'
             '<div class="thumb">'
-            '<img src="../%s" alt="%s" decoding="async">'
+            '<img src="../%s" alt="%s" loading="lazy" decoding="async">'
             '</div></a>' % (quote(r['base']), label(r), quote(r['thumb']), label(r)))
 
     return ('<section class="more-from">\n'
