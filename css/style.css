@@ -425,6 +425,22 @@ button:focus-visible {
   max-width: 100%;
 }
 
+/* 单图页加载失败：留块够大的位置，左右躲开翻张按钮 */
+.viewer-stage.is-broken,
+.is-photo .viewer-stage.is-broken { min-height: 300px; }
+
+.viewer-stage .thumb-fallback {
+  min-height: 240px;
+  padding: 28px 72px;
+  border-radius: var(--radius);
+}
+
+/* 占位文字挪到上沿，别和中间的翻张按钮叠在一起 */
+.is-broken .thumb-fallback {
+  justify-content: flex-start;
+  padding-top: 30px;
+}
+
 /* 换分类后整个网格淡入一次，点下去有反应 */
 
 @media (prefers-reduced-motion: reduce) {
@@ -633,14 +649,15 @@ button:focus-visible {
 }
 
 @media (max-width: 680px) {
-  .support-strip { padding: 15px 16px; }
-  .support-strip .btn { flex: 1 1 100%; }
+  .support-strip { padding: 12px 14px; }
+  .support-strip .btn { flex: 1 1 100%; padding: 10px 16px; }
+  .support-strip strong { font-size: 15px; }
 }
 
 /* 单图页里收窄到和图下面那些说明一样的宽度，不横跨整页 */
 .viewer .support-strip {
   max-width: 680px;
-  margin: 14px auto 0;
+  margin: 10px auto 0;
 }
 
 /* ============================ 状态提示 ============================ */
@@ -1035,7 +1052,10 @@ button:focus-visible {
   object-fit: contain;
 }
 
-/* 正在加载原图的提示 */
+/* 横版图本来就矮，别再被最小高度撑出一块空白；图挂了也要留出块位置 */
+.is-photo .viewer-stage { min-height: 0; min-width: min(100%, 360px); }
+
+/* 正在加载原图的提示：1.2 秒还没出来才浮上来，快的时候不闪 */
 .stage-loading {
   position: absolute;
   left: 50%;
@@ -1049,6 +1069,14 @@ button:focus-visible {
   font-size: 12px;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  opacity: 0;
+  animation: stageTipIn 0.2s ease 1.2s forwards;
+}
+
+.stage-loading[hidden] { display: none; }
+
+@keyframes stageTipIn {
+  to { opacity: 1; }
 }
 
 /* 图片左右两边的翻张按钮：放在图外面，深色底，离多远都看得见 */
@@ -1289,6 +1317,14 @@ button:focus-visible {
 
   .nav > a { padding: 7px 10px; font-size: 13px; }
 
+  /* 320 这类窄屏：五项导航正好差一点放不下，收紧字距和留白，
+     整排一次看全，不用左右滑 */
+  @media (max-width: 359px) {
+    .header-inner { padding: 10px 12px 8px; }
+    .nav { gap: 0; }
+    .nav > a { padding: 6px 6px; font-size: 12.5px; letter-spacing: -0.01em; }
+  }
+
   .wrap { padding: 0 16px; }
 
   /* 手机上筛选条收紧一点，吸顶时少占地方 */
@@ -1312,9 +1348,34 @@ button:focus-visible {
   .stage-arrow { font-size: 20px; }
   .stage-label { display: none; }
 
-  /* 单图页在手机上翻页条就在图下面，两侧箭头就不占了，图能占满宽 */
+  /* 单图页：图占满宽，翻张按钮压在图片左右两侧，跟图一起走、永远在图的正中 */
   .is-photo .viewer-stage { padding: 6px 0; }
-  .is-photo .stage-nav { display: none; }
+
+  .is-photo .stage-nav {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    flex-direction: row;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(28, 27, 24, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    transform: translateY(-50%);
+    z-index: 30;
+  }
+
+  .is-photo .stage-prev { left: 8px; }
+  .is-photo .stage-next { right: 8px; }
+  .is-photo .stage-arrow { font-size: 24px; line-height: 1; }
+  .is-photo .stage-nav[aria-disabled="true"] { display: none; }
+
+  /* 图别把整屏吃满，下面的翻页条和赞助入口要能一起看见 */
+  .is-photo .viewer-stage img { max-height: 56vh; max-height: 56dvh; }
 
   .viewer-tip { padding: 12px 14px; }
   .viewer-tip p { font-size: 13.5px; }
@@ -1322,6 +1383,11 @@ button:focus-visible {
   .qr-card { margin: 0 auto; }
 
   .back-top { right: 12px; bottom: 16px; width: 38px; height: 38px; }
+}
+
+/* 屏矮的老机型：图再收一点，翻页条和赞助入口也要留在同一屏 */
+@media (max-width: 680px) and (max-height: 700px) {
+  .is-photo .viewer-stage img { max-height: 50vh; max-height: 50dvh; }
 }
 
 /* 更窄的手机上，按钮再收一点，图才不至于被挤得太小 */
@@ -1370,14 +1436,10 @@ button:focus-visible {
   color: var(--text);
 }
 
-/* 单图页底下的同类推荐，三张并排 */
+/* 单图页底下的推荐，三张一行排满，窄屏也不拆成两行留个空位 */
 .grid-more {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-@media (max-width: 460px) {
-  .grid-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  gap: 10px;
 }
 
 /* 手机上的翻页条，就排在图下面，跟着页面一起走，不浮在屏幕上 */

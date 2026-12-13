@@ -20,9 +20,10 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../js/scrolltop.js?v=20261213o"></script>
-<link rel="stylesheet" href="../css/style.css?v=20261213o">
-<link rel="prefetch" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.html">
+<script src="../js/scrolltop.js?v=20261213q" defer></script>
+<link rel="stylesheet" href="../css/style.css?v=20261213q">
+<link rel="preload" as="image" href="../assets/wallpapers/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E6%A8%B1%E8%8A%B1%E8%A1%97.webp" fetchpriority="high">
+<link rel="prefetch" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B0%B4%E4%B9%A1.html">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,18 +67,32 @@
     <h1 class="sr-only">真人男壁纸 · 樱花街</h1>
     <img id="viewerImg" src="../assets/wallpapers/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E6%A8%B1%E8%8A%B1%E8%A1%97.webp" width="2160" height="3840" alt="真人男壁纸 · 樱花街" decoding="async" fetchpriority="high">
 
+    <span class="stage-loading" id="stageLoading">正在加载原图…</span>
+
+    <span class="thumb-fallback" hidden>
+      <span class="ph-mark"></span>
+      <span class="ph-text">这张图没能显示出来</span>
+      <span class="ph-file">刷新一下，或者回列表换一张</span>
+    </span>
+
     <a class="stage-nav stage-prev" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%A8%E5%B7%B7.html" aria-label="上一张">
       <span class="stage-arrow">‹</span>
       <span class="stage-label">上一张</span>
     </a>
 
-    <a class="stage-nav stage-next" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.html" aria-label="下一张">
+    <a class="stage-nav stage-next" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B0%B4%E4%B9%A1.html" aria-label="下一张">
       <span class="stage-arrow">›</span>
       <span class="stage-label">下一张</span>
     </a>
   </div>
 
-  <p class="viewer-count">第 3 张，这一类一共 17 张 · 2160 × 3840</p>
+  <p class="viewer-count">第 3 张，这一类一共 19 张 · 2160 × 3840</p>
+
+  <nav class="page-nav" aria-label="翻页">
+    <a href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%A8%E5%B7%B7.html">‹ 上一张</a>
+  <span class="page-nav-count">3 / 19</span>
+  <a href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B0%B4%E4%B9%A1.html">下一张 ›</a>
+  </nav>
 
   <section class="support-strip">
     <div class="support-text">
@@ -87,18 +102,12 @@
     <a class="btn" href="../sponsor.html">赞助支持</a>
   </section>
 
-  <nav class="page-nav" aria-label="翻页">
-    <a href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%A8%E5%B7%B7.html">‹ 上一张</a>
-  <span class="page-nav-count">3 / 17</span>
-  <a href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%B9%A6%E6%9E%B6.html">下一张 ›</a>
-  </nav>
-
   <div class="viewer-actions">
     <button class="btn btn-ghost" id="copyBtn" type="button">复制这张的链接</button>
   </div>
 
   <div class="viewer-tip">
-    <p><strong>怎么存</strong>：手机上长按图片，选「保存图片」；电脑上右键图片，选「图片另存为」。存下来的就是这张大图，加过水印之类的事没有。</p>
+    <p><strong>怎么存</strong>：手机上长按图片，选「保存图片」；电脑上右键图片，选「图片另存为」。存下来的就是这张大图，没有水印。</p>
   </div>
 
   <div class="viewer-next">
@@ -108,11 +117,11 @@
   </div>
 
   <section class="more-from">
-    <h2>同类的另外几张</h2>
+    <h2>另外几张</h2>
     <div class="grid grid-more">
       <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B0%B4%E4%B9%A1.html" aria-label="看真人女壁纸 · 水乡"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B0%B4%E4%B9%A1.webp" alt="真人女壁纸 · 水乡" loading="lazy" decoding="async"></div></a>
+      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%A8%E5%B7%B7.html" aria-label="看真人男壁纸 · 雨巷"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E9%9B%A8%E5%B7%B7.webp" alt="真人男壁纸 · 雨巷" loading="lazy" decoding="async"></div></a>
       <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%88%8F%E6%9C%8D.html" aria-label="看真人女壁纸 · 戏服"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%88%8F%E6%9C%8D.webp" alt="真人女壁纸 · 戏服" loading="lazy" decoding="async"></div></a>
-      <a class="card" href="%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E5%92%96%E5%95%A1.html" aria-label="看真人女壁纸 · 咖啡"><div class="thumb"><img src="../assets/thumbs/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E5%92%96%E5%95%A1.webp" alt="真人女壁纸 · 咖啡" loading="lazy" decoding="async"></div></a>
     </div>
   </section>
 </main>
@@ -138,7 +147,7 @@
   <button class="dl-toast-close" id="dlToastClose" type="button" aria-label="关掉提示">×</button>
 </div>
 
-<script src="../js/common.js?v=20261213o"></script>
+<script src="../js/common.js?v=20261213q"></script>
 <script>
 (function () {
   /* 点「返回列表」时留一张条子，列表页凭它才知道这是回来看刚才那一段的；
@@ -162,7 +171,7 @@
       function done() {
         copyBtn.textContent = '已复制，可以发给别人了';
         setTimeout(function () { copyBtn.textContent = back; }, 1800);
-        showToast('链接复制好了，发给别人就能打开这张', sponsorRound());
+        showToast('链接复制好了。发给别人，打开就是这一张。', sponsorRound());
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(location.href).then(done, function () { done(); });

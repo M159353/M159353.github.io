@@ -32,7 +32,7 @@ PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
 SITE = 'https://m159353.github.io/shiguang-gallery'
-CSS_VER = '20261213o'
+CSS_VER = '20261213q'
 
 
 def natural_key(name):
@@ -277,8 +277,9 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<script src="../js/scrolltop.js?v=%s"></script>
+<script src="../js/scrolltop.js?v=%s" defer></script>
 <link rel="stylesheet" href="../css/style.css?v=%s">
+__PRELOAD__
 __PREFETCH__
 <script type="application/ld+json">
 __JSONLD__
@@ -311,12 +312,24 @@ __JSONLD__
     <h1 class="sr-only">__ALT__</h1>
     <img id="viewerImg" src="../__SRC__" width="__W__" height="__H__" alt="__ALT__" decoding="async"__PRIORITY__>
 
+    <span class="stage-loading" id="stageLoading">正在加载原图…</span>
+
+    <span class="thumb-fallback" hidden>
+      <span class="ph-mark"></span>
+      <span class="ph-text">这张图没能显示出来</span>
+      <span class="ph-file">刷新一下，或者回列表换一张</span>
+    </span>
+
     __PREVBTN__
 
     __NEXTBTN__
   </div>
 
   <p class="viewer-count">__COUNT__</p>
+
+  <nav class="page-nav" aria-label="翻页">
+    __PAGENAV__
+  </nav>
 
   <section class="support-strip">
     <div class="support-text">
@@ -326,16 +339,12 @@ __JSONLD__
     <a class="btn" href="../sponsor.html">赞助支持</a>
   </section>
 
-  <nav class="page-nav" aria-label="翻页">
-    __PAGENAV__
-  </nav>
-
   <div class="viewer-actions">
     <button class="btn btn-ghost" id="copyBtn" type="button">复制这张的链接</button>
   </div>
 
   <div class="viewer-tip">
-    <p><strong>怎么存</strong>：手机上长按图片，选「保存图片」；电脑上右键图片，选「图片另存为」。存下来的就是这张大图，加过水印之类的事没有。</p>
+    <p><strong>怎么存</strong>：手机上长按图片，选「保存图片」；电脑上右键图片，选「图片另存为」。存下来的就是这张大图，没有水印。</p>
   </div>
 
   <div class="viewer-next">
@@ -392,7 +401,7 @@ __JSONLD__
       function done() {
         copyBtn.textContent = '已复制，可以发给别人了';
         setTimeout(function () { copyBtn.textContent = back; }, 1800);
-        showToast('链接复制好了，发给别人就能打开这张', sponsorRound());
+        showToast('链接复制好了。发给别人，打开就是这一张。', sponsorRound());
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(location.href).then(done, function () { done(); });
@@ -506,16 +515,19 @@ def label(row):
 def build_pages(rows):
     os.makedirs(PAGE_DIR, exist_ok=True)
 
-    # 同一类里倒序：后放的在前，和列表页一致
+    # 顺序跟列表页完全一致：清单原序倒过来，后放的在前；壁纸先竖后横，和默认列表对得上
     by_type = {'avatar': [], 'wallpaper': []}
     for r in rows:
         by_type[r['type']].append(r)
     for k in by_type:
-        by_type[k].sort(key=lambda r: r['t'])
+        by_type[k] = list(reversed(by_type[k]))
+
+    # 壁纸：竖版排前、横版排后，组内仍是后放的在前
+    by_type['wallpaper'].sort(key=lambda r: 0 if r['h'] >= r['w'] else 1)
 
     written = set()
     for kind, group in by_type.items():
-        ordered = list(reversed(group))
+        ordered = group
         for i, r in enumerate(ordered):
             prev_r = ordered[i - 1] if i > 0 else None
             next_r = ordered[i + 1] if i < len(ordered) - 1 else None
@@ -597,6 +609,9 @@ def build_pages(rows):
             html = html.replace('__TW__', str(r['tw']))
             html = html.replace('__TH__', str(r['th']))
             html = html.replace('__PRIORITY__', ' fetchpriority="high"')
+            # 主图在 head 里就先开始下载，不用等页面解析到 <img>
+            html = html.replace('__PRELOAD__',
+                                '<link rel="preload" as="image" href="../%s" fetchpriority="high">' % quote(r['path']))
             html = html.replace('__PREVBTN__', prev_btn)
             html = html.replace('__NEXTBTN__', next_btn)
             html = html.replace('__COUNT__', '第 %d 张，这一类一共 %d 张 · %d × %d' % (i + 1, len(ordered), r['w'], r['h']))
@@ -618,19 +633,31 @@ def build_pages(rows):
 
 
 def more_block(ordered, index):
-    """同一类、同一方向的另外几张；竖版就推竖版，横版就推横版"""
+    """同一方向里再挑几张，同分类的排前面，推的图和这一张是一路的"""
     cur = ordered[index]
     cur_wide = cur['w'] > cur['h']
     same = [r for r in ordered if (r['w'] > r['h']) == cur_wide]
-    pos = same.index(cur)
+    # 同分类（真人 / 二次元）的放前面，稳定排序，组内先后不变
+    same = sorted(same, key=lambda r: 0 if r['cat'] == cur['cat'] else 1)
+    same_cat = [r for r in same if r['cat'] == cur['cat']]
+    others = [r for r in same if r['cat'] != cur['cat']]
 
+    # 先在同一个分类里挑左右相邻的，够三张就全是同路子的
     picks = []
-    for step in (1, 2, 3, -1, -2, -3):
-        j = pos + step
-        if 0 <= j < len(same) and same[j] not in picks:
-            picks.append(same[j])
-        if len(picks) == 3:
+    if cur in same_cat:
+        p = same_cat.index(cur)
+        for step in (1, -1, 2, -2, 3, -3):
+            j = p + step
+            if 0 <= j < len(same_cat) and same_cat[j] not in picks:
+                picks.append(same_cat[j])
+
+    # 同分类不够三张，用另一个分类的补满
+    for r in others:
+        if len(picks) >= 3:
             break
+        if r not in picks:
+            picks.append(r)
+    picks = picks[:3]
     if not picks:
         return ''
 
@@ -643,7 +670,7 @@ def more_block(ordered, index):
             '</div></a>' % (quote(r['base']), label(r), quote(r['thumb']), label(r)))
 
     return ('<section class="more-from">\n'
-            '    <h2>同类的另外几张</h2>\n'
+            '    <h2>另外几张</h2>\n'
             '    <div class="grid grid-more">\n      %s\n    </div>\n'
             '  </section>' % '\n      '.join(cards))
 

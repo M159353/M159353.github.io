@@ -131,7 +131,8 @@
       e.preventDefault();
       currentFilter = '全部';
       currentSex = '';
-      currentDir = '';
+      // 壁纸页必须留在一个分段里，回竖版，不能两版混着排
+      currentDir = segEl ? 'v' : '';
       renderActiveChip();
       renderActiveSub();
       renderChipCounts();
@@ -282,6 +283,21 @@
     grid.innerHTML = list.map(function (it, i) {
       return cardHTML(it, i);
     }).join('');
+
+    warmThumbs(list);
+  }
+
+  /* 首屏之后那几张，等一会儿挨个取进缓存。
+     手机上滑下去就是现成的，不用一边滑一边等 */
+  function warmThumbs(list) {
+    var pool = list.slice(6, 14).filter(function (it) { return it.thumb; });
+    pool.forEach(function (it, n) {
+      setTimeout(function () {
+        var img = new Image();
+        img.decoding = 'async';
+        img.src = it.thumb;
+      }, 1200 + n * 160);
+    });
   }
 
   /* 从详情页退回来时，有的手机浏览器会直接把上次的列表还原，
@@ -339,7 +355,7 @@
     var esc = window.SG.esc;
     var alt = esc(altText(item));
     // 第一屏那几张先加载，后面的等滑到附近再取
-    var loading = (index || 0) < 4 ? 'eager' : 'lazy';
+    var loading = (index || 0) < 6 ? 'eager' : 'lazy';
     var priority = (index || 0) === 0 ? ' fetchpriority="high"' : '';
 
     // 缩略图还没下来的时候，先铺这张图自己的主色，不白闪

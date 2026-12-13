@@ -159,6 +159,11 @@
     var img = event.target;
     if (img && img.tagName === 'IMG') {
       img.setAttribute('data-loaded', '1');
+      // 单图页：主图到了就把「正在加载」收掉
+      if (img.id === 'viewerImg') {
+        var tip = document.getElementById('stageLoading');
+        if (tip) tip.setAttribute('hidden', 'hidden');
+      }
     }
   }, true);
 
@@ -186,7 +191,17 @@
     }
 
     img.setAttribute('data-failed', '1');
-    img.style.display = 'none';
+
+    // 单图页：图藏起来但保留占位，底下换成一句说明，页面不塌
+    if (img.id === 'viewerImg') {
+      img.style.visibility = 'hidden';
+      var tip = document.getElementById('stageLoading');
+      if (tip) tip.setAttribute('hidden', 'hidden');
+      var stage = img.closest('.viewer-stage') || img.parentElement;
+      if (stage) stage.classList.add('is-broken');
+    } else {
+      img.style.display = 'none';
+    }
 
     var box = img.parentElement;
     var fallback = box ? box.querySelector('.thumb-fallback') : null;

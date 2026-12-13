@@ -32,4 +32,12 @@ window.SG_WORKS = [
   { "path": "assets/wallpapers/真人-男-樱花街.webp", "w": 2160, "h": 3840, "thumb": "assets/thumbs/真人-男-樱花街.webp", "tw": 315, "th": 560, "c": "#777475", "t": 1797144677 },
   { "path": "assets/wallpapers/真人-男-雨巷.webp", "w": 2160, "h": 3840, "thumb": "assets/thumbs/真人-男-雨巷.webp", "tw": 315, "th": 560, "c": "#6f645a", "t": 1797144679 },
   { "path": "assets/wallpapers/真人-男-雪夜.webp", "w": 3840, "h": 2160, "thumb": "assets/thumbs/真人-男-雪夜.webp", "tw": 560, "th": 315, "c": "#7a7168", "t": 1797144680 },
+  { "path": "assets/wallpapers/真人-女-竹林.webp", "w": 2160, "h": 3840, "thumb": "assets/thumbs/真人-女-竹林.webp", "tw": 315, "th": 560, "c": "#707570", "t": 1797166344 },
+  { "path": "assets/avatars/真人-女-蓝衫.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-女-蓝衫.webp", "tw": 560, "th": 560, "c": "#7c726d", "t": 1797166346 },
+  { "path": "assets/avatars/真人-女-西装.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-女-西装.webp", "tw": 560, "th": 560, "c": "#5e6364", "t": 1797166349 },
+  { "path": "assets/avatars/真人-女-夜街.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-女-夜街.webp", "tw": 560, "th": 560, "c": "#5b5550", "t": 1797166351 },
+  { "path": "assets/avatars/真人-女-黑裙.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-女-黑裙.webp", "tw": 560, "th": 560, "c": "#5b5c60", "t": 1797166353 },
+  { "path": "assets/avatars/真人-男-灰衣.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-男-灰衣.webp", "tw": 560, "th": 560, "c": "#5d5b59", "t": 1797166355 },
+  { "path": "assets/avatars/真人-男-看书.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-男-看书.webp", "tw": 560, "th": 560, "c": "#736a62", "t": 1797166357 },
+  { "path": "assets/wallpapers/真人-男-云海.webp", "w": 3840, "h": 2160, "thumb": "assets/thumbs/真人-男-云海.webp", "tw": 560, "th": 315, "c": "#787366", "t": 1797166359 },
 ];
