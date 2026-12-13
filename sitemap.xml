@@ -32,6 +32,26 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://m159353.github.io/shiguang-gallery/p/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%A2%A7%E6%A1%90.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://m159353.github.io/shiguang-gallery/assets/wallpapers/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%A2%A7%E6%A1%90.webp</image:loc>
+      <image:title>真人女壁纸 · 梧桐</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://m159353.github.io/shiguang-gallery/p/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://m159353.github.io/shiguang-gallery/assets/wallpapers/%E7%9C%9F%E4%BA%BA-%E5%A5%B3-%E6%B5%B7%E5%A0%A4.webp</image:loc>
+      <image:title>真人女壁纸 · 海堤</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://m159353.github.io/shiguang-gallery/p/%E7%9C%9F%E4%BA%BA-%E7%94%B7-%E4%BA%91%E6%B5%B7.html</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>

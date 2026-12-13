@@ -40,4 +40,6 @@ window.SG_WORKS = [
   { "path": "assets/avatars/真人-男-灰衣.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-男-灰衣.webp", "tw": 560, "th": 560, "c": "#5d5b59", "t": 1797166355 },
   { "path": "assets/avatars/真人-男-看书.webp", "w": 3000, "h": 3000, "thumb": "assets/thumbs/真人-男-看书.webp", "tw": 560, "th": 560, "c": "#736a62", "t": 1797166357 },
   { "path": "assets/wallpapers/真人-男-云海.webp", "w": 3840, "h": 2160, "thumb": "assets/thumbs/真人-男-云海.webp", "tw": 560, "th": 315, "c": "#787366", "t": 1797166359 },
+  { "path": "assets/wallpapers/真人-女-海堤.webp", "w": 3840, "h": 2160, "thumb": "assets/thumbs/真人-女-海堤.webp", "tw": 560, "th": 315, "c": "#757981", "t": 1797175215 },
+  { "path": "assets/wallpapers/真人-女-梧桐.webp", "w": 3840, "h": 2160, "thumb": "assets/thumbs/真人-女-梧桐.webp", "tw": 560, "th": 315, "c": "#766e60", "t": 1797175217 },
 ];
