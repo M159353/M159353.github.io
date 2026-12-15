@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>页面不在了 · 拾光图库</title>
 <meta name="robots" content="noindex">
+<script>
+/* 以前的分享链接带着 /shiguang-gallery/ 前缀，去掉前缀再打开同一页 */
+(function () {
+  var head = '/shiguang-gallery/';
+  var p = location.pathname;
+  if (p.indexOf(head) === 0) {
+    location.replace('/' + p.slice(head.length) + location.search + location.hash);
+  }
+})();
+</script>
 <meta name="theme-color" content="#f6f6f4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
