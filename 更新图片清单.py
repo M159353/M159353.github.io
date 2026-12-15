@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, 'data', 'works.js')
 PAGE_DIR = os.path.join(ROOT, 'p')
 CATS = ('真人', '二次元')
 
-SITE = 'https://m159353.github.io/shiguang-gallery'
+SITE = 'https://zsff.xyz'
 CSS_VER = '20261214f'
 
 

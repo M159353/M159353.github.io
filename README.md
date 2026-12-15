@@ -6,7 +6,7 @@
 
 自己做的头像和壁纸。原尺寸、不加水印、不用注册。
 
-**[进入图库 →](https://m159353.github.io/shiguang-gallery/)**
+**[进入图库 →](https://zsff.xyz/)**
 
 </div>
 
@@ -28,8 +28,8 @@
 
 | 专区 | 内容 | 能怎么筛 |
 | --- | --- | --- |
-| [头像专区](https://m159353.github.io/shiguang-gallery/avatars.html) | 方形头像，换上就是完整的一张 | 真人 / 二次元，男 / 女 |
-| [壁纸专区](https://m159353.github.io/shiguang-gallery/wallpapers.html) | 竖版给手机，横版给电脑，两段分开摆 | 先选竖版 / 横版，再筛真人 / 二次元，男 / 女 |
+| [头像专区](https://zsff.xyz/avatars.html) | 方形头像，换上就是完整的一张 | 真人 / 二次元，男 / 女 |
+| [壁纸专区](https://zsff.xyz/wallpapers.html) | 竖版给手机，横版给电脑，两段分开摆 | 先选竖版 / 横版，再筛真人 / 二次元，男 / 女 |
 
 图都是一张张做出来的，不是从别处收来改的。更新没什么规律，手上有满意的就放上来。
 
@@ -113,7 +113,7 @@
 
 ## 支持
 
-图免费，没有付费墙，也不会有。站里没有广告，也没有别处的收入，开销全靠[赞助支持](https://m159353.github.io/shiguang-gallery/sponsor.html) 页的扫码。觉得这些图有用，就扫一个。
+图免费，没有付费墙，也不会有。站里没有广告，也没有别处的收入，开销全靠[赞助支持](https://zsff.xyz/sponsor.html) 页的扫码。觉得这些图有用，就扫一个。
 
 ## 使用与版权
 

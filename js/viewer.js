@@ -185,7 +185,7 @@
       'contentUrl': new URL(item.src, location.href).href,
       'width': item.w || undefined,
       'height': item.h || undefined,
-      'isPartOf': { '@id': 'https://m159353.github.io/shiguang-gallery/#website' }
+      'isPartOf': { '@id': 'https://zsff.xyz/#website' }
     });
   }
 
